@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { loadUserToilets, calcDistance, normalizeEquipment } from '../utils'; 
 import { API_BASE_URL } from '../config/api';
+import { cleanlinessForFilter } from '../displayFields'; // 清潔度が空の行は、絞り込みでは3として数える
 
 const HISTORY_KEY = 'imatoilet_search_history';
 const BOUNDS_PENDING_STATUS = '表示範囲のトイレを検索中...';
@@ -316,7 +317,7 @@ export const useToiletSearch = () => {
       };
 
       let result = merged.filter(t => {
-        if (filters.minCleanliness > 0 && (t.cleanliness || 3) < filters.minCleanliness) return false;
+        if (filters.minCleanliness > 0 && cleanlinessForFilter(t.cleanliness) < filters.minCleanliness) return false;
         if (filters.facilityCategory && t.facilityCategory !== filters.facilityCategory) return false;
         if (filters.public && !t.publicUse) return false;
         if (filters.keyword && !isKeywordSearch) {

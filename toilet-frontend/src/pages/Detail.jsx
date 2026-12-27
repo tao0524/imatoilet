@@ -4,6 +4,7 @@ import './Detail.css';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { loadUserToilets, saveUserToilets, normalizeEquipment } from '../utils'; // ★normalizeEquipment追加
+import { cleanlinessText, usageConditionsText, sourceAttribution } from '../displayFields';
 import { API_BASE_URL } from '../config/api';
 
 // アイコンのインポート
@@ -283,9 +284,37 @@ function Detail() {
               <h3>詳細情報</h3>
               <p>{toilet.description || '説明はありません。'}</p>
               <div className="cleanliness-display">
-                清潔度: {'⭐'.repeat(toilet.cleanliness || 3)} ({toilet.cleanliness || 3})
+                清潔度: {cleanlinessText(toilet.cleanliness)}
               </div>
             </div>
+            {/* 利用条件はデータがある行だけ表示する */}
+            {usageConditionsText(toilet) && (
+              <div className="info-section">
+                <h3>利用条件</h3>
+                <p style={{ whiteSpace: 'pre-wrap' }}>{usageConditionsText(toilet)}</p>
+              </div>
+            )}
+
+            {/* 出典はデータがある行だけ表示する（CC BY の帰属） */}
+            {sourceAttribution(toilet) && (() => {
+              const a = sourceAttribution(toilet);
+              return (
+                <div className="info-section">
+                  <h3>出典</h3>
+                  {a.credit ? (
+                    <p>
+                      {a.credit}
+                      <a href={a.license.url} target="_blank" rel="noopener noreferrer">{a.license.name}</a>
+                    </p>
+                  ) : null}
+                  <p>
+                    {a.url
+                      ? <a href={a.url} target="_blank" rel="noopener noreferrer">{a.source || a.url}</a>
+                      : a.source}
+                  </p>
+                </div>
+              );
+            })()}
 
             {/* 写真ギャラリー */}
             {images.length > 1 && (
