@@ -17,6 +17,9 @@ import java.util.Optional;
 public final class MunicipalImportPlanner {
     static final double NEARBY_LIMIT_METERS = 50.0;
     private static final double EARTH_RADIUS_METERS = 6_371_000.0;
+    private static final double SEARCH_ANGLE = NEARBY_LIMIT_METERS / EARTH_RADIUS_METERS;
+    // Expand the query slightly for floating-point rounding. The distance test still uses 50 m.
+    private static final double BOX_PADDING_DEGREES = 1e-9;
 
     /** 既存の行を読むだけの入口（Spring では ToiletRepository で実装する）。 */
     public interface ExistingToilets {
@@ -46,27 +49,43 @@ public final class MunicipalImportPlanner {
             }
             Long nearId = null;
             Double nearDistance = null;
-            double latDelta = NEARBY_LIMIT_METERS / 111_320.0;
-            double cos = Math.cos(Math.toRadians(item.getLat()));
-            double lngDelta = Math.abs(cos) < 1.0e-12 ? 180.0
-                    : Math.min(180.0, NEARBY_LIMIT_METERS / (111_320.0 * Math.abs(cos)));
-            for (double[] row : existing.findInBox(item.getLat() - latDelta, item.getLat() + latDelta,
-                    item.getLng() - lngDelta, item.getLng() + lngDelta)) {
+            double latDelta = Math.toDegrees(SEARCH_ANGLE) + BOX_PADDING_DEGREES;
+            double minLat = Math.max(-90, item.getLat() - latDelta);
+            double maxLat = Math.min(90, item.getLat() + latDelta);
+            double minLng = -180;
+            double maxLng = 180;
+            if (minLat > -90 && maxLat < 90) {
+                double cosLat = Math.cos(Math.toRadians(item.getLat()));
+                double lngDelta = Math.toDegrees(Math.asin(Math.min(1, Math.sin(SEARCH_ANGLE) / cosLat)))
+                        + BOX_PADDING_DEGREES;
+                if (item.getLng() - lngDelta > -180 && item.getLng() + lngDelta < 180) {
+                    minLng = item.getLng() - lngDelta;
+                    maxLng = item.getLng() + lngDelta;
+                }
+            }
+            for (double[] row : existing.findInBox(minLat, maxLat, minLng, maxLng)) {
                 double d = distanceMeters(item.getLat(), item.getLng(), row[1], row[2]);
                 if (d <= NEARBY_LIMIT_METERS && (nearDistance == null || d < nearDistance)) {
                     nearId = (long) row[0];
                     nearDistance = d;
                 }
             }
-            for (Integer plannedIndex : ready) {
-                MunicipalImportItemDto planned = items.get(plannedIndex);
+            boolean existingConflict = nearDistance != null && !item.isAllowNearbyDistinct();
+            boolean pairConflict = false;
+            for (int otherIndex = 0; otherIndex < items.size(); otherIndex++) {
+                if (index == otherIndex) continue;
+                MunicipalImportItemDto planned = items.get(otherIndex);
                 double d = distanceMeters(item.getLat(), item.getLng(), planned.getLat(), planned.getLng());
-                if (d <= NEARBY_LIMIT_METERS && (nearDistance == null || d < nearDistance)) {
-                    nearId = null;
-                    nearDistance = d;
+                if (d <= NEARBY_LIMIT_METERS
+                        && !item.isAllowNearbyDistinct() && !planned.isAllowNearbyDistinct()) {
+                    if ((!pairConflict && !existingConflict) || nearDistance == null || d < nearDistance) {
+                        nearId = null;
+                        nearDistance = d;
+                    }
+                    pairConflict = true;
                 }
             }
-            if (nearDistance != null && !item.isAllowNearbyDistinct()) {
+            if (existingConflict || pairConflict) {
                 results.add(new MunicipalImportItemResultDto(index, item.getSourceKey(), item.getSourceExternalId(),
                         MunicipalImportStatus.NEARBY_CONFLICT, nearId, nearDistance, "50m以内に別のトイレが存在します"));
                 continue;
@@ -94,6 +113,7 @@ public final class MunicipalImportPlanner {
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
                 * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        a = Math.max(0, Math.min(1, a));
         return EARTH_RADIUS_METERS * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 }

@@ -25,6 +25,14 @@ describe('清潔度の表示', () => {
     expect(cleanlinessForFilter(1)).toBe(1);
     expect(cleanlinessForFilter(5)).toBe(5);
   });
+
+  it('未評価は3以上に含め、4以上には含めず、表示は未評価を維持する', () => {
+    for (const value of [null, undefined, 0, 6]) {
+      expect(cleanlinessForFilter(value)).toBeGreaterThanOrEqual(3);
+      expect(cleanlinessForFilter(value)).toBeLessThan(4);
+      expect(cleanlinessText(value)).toBe(UNRATED_LABEL);
+    }
+  });
 });
 
 describe('利用条件の表示', () => {

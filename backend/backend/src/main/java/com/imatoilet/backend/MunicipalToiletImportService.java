@@ -116,13 +116,13 @@ public class MunicipalToiletImportService {
         if (code == null || !MunicipalImportPolicy.MUNICIPALITY_CODE.matcher(code).matches()) {
             throw new IllegalArgumentException("municipalityCode は6桁で指定してください");
         }
-        String prefecture = policy.sourceKeyPrefectures().get(request.getSourceKey());
-        if (prefecture == null || !code.startsWith(prefecture)) {
-            throw new IllegalArgumentException("sourceKey が自治体用の許可一覧にないか、県が一致しません");
-        }
         List<String> ids = request.getSourceExternalIds();
         if (ids == null || ids.isEmpty() || ids.size() > policy.maxItems() || new HashSet<>(ids).size() != ids.size()) {
             throw new IllegalArgumentException("sourceExternalIds が不正です");
+        }
+        for (int index = 0; index < ids.size(); index++) {
+            MunicipalImportValidator.validateExternalIdentity(request.getSourceKey(), ids.get(index), code, policy,
+                    "sourceExternalIds[" + index + "] ");
         }
         acquireDatabaseImportLockWhenSupported();
         List<MunicipalLookupResponseDto.Entry> entries = new ArrayList<>();

@@ -213,6 +213,7 @@ export const useToiletSearch = () => {
       let apiFailed = false;
       const isLocationSearch = !!currentLocation || !!mapBounds; // ★追加: bounds検索時もロケーション検索として扱う
       const isKeywordSearch = !currentLocation && !mapBounds;
+      const minCleanliness = Number.parseInt(searchParams.get('minCleanliness'), 10) || 0;
 
       try {
         const params = new URLSearchParams();
@@ -233,6 +234,7 @@ export const useToiletSearch = () => {
 
         const facilityCategory = searchParams.get('facilityCategory');
         if (facilityCategory) params.append('facilityCategory', facilityCategory);
+        if (minCleanliness > 0) params.set('minCleanliness', String(minCleanliness));
 
         const EQ_KEY_MAP = {
           wheelchair:       'WHEELCHAIR',
@@ -298,7 +300,7 @@ export const useToiletSearch = () => {
 
       const filters = {
         facilityCategory:  searchParams.get('facilityCategory') || '',
-        minCleanliness:    searchParams.get('minCleanliness') ? parseInt(searchParams.get('minCleanliness'), 10) : 0,
+        minCleanliness,
         keyword:           searchParams.get('keyword')?.toLowerCase() || '',
         wheelchair:        searchParams.get('wheelchair')        === 'true',
         diaper:            searchParams.get('diaper')            === 'true',

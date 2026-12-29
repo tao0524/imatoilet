@@ -66,6 +66,7 @@ public final class MunicipalImportValidator {
 
     public static void validate(MunicipalImportRequestDto request, MunicipalImportPolicy policy) {
         if (request == null) throw new IllegalArgumentException("要求がありません");
+        request.requireExplicitDryRun();
         if (!request.getUnknownFields().isEmpty()) {
             throw new IllegalArgumentException("未知の項目: " + String.join(",", request.getUnknownFields()));
         }
@@ -122,12 +123,28 @@ public final class MunicipalImportValidator {
                 }
             }
         }
-        String prefecture = item.getSourceKey() == null ? null : policy.sourceKeyPrefectures().get(item.getSourceKey());
+        validateExternalIdentity(item.getSourceKey(), item.getSourceExternalId(), code, policy, at);
+        Matcher url = item.getSourceUrl() == null ? null : policy.datasetUrlPattern().matcher(item.getSourceUrl());
+        if (url == null || !url.matches() || !code.equals(url.group("code"))) {
+            throw new IllegalArgumentException(at + "sourceUrl は当該自治体のデータセットの URL に限ります");
+        }
+        if (item.isAllowNearbyDistinct()
+                && (item.getNearbyDistinctReason() == null || item.getNearbyDistinctReason().isBlank())) {
+            throw new IllegalArgumentException(at + "近隣の別施設として登録するには理由が必要です");
+        }
+    }
+
+    static void validateSourceKey(String sourceKey, String code, MunicipalImportPolicy policy, String at) {
+        String prefecture = sourceKey == null ? null : policy.sourceKeyPrefectures().get(sourceKey);
         if (prefecture == null || !code.startsWith(prefecture)) {
             throw new IllegalArgumentException(at + "sourceKey が自治体用の許可一覧にないか、県が一致しません");
         }
-        String ext = item.getSourceExternalId();
-        if (ext == null || ext.isEmpty() || ext.length() > 255) {
+    }
+
+    static void validateExternalIdentity(String sourceKey, String ext, String code,
+                                         MunicipalImportPolicy policy, String at) {
+        validateSourceKey(sourceKey, code, policy, at);
+        if (ext == null || ext.isBlank() || ext.length() > 255) {
             throw new IllegalArgumentException(at + "sourceExternalId は必須です");
         }
         Matcher fake = MunicipalImportPolicy.FAKE_TEST_ID.matcher(ext);
@@ -145,14 +162,6 @@ public final class MunicipalImportValidator {
             if (!code.equals(permanent.group("code"))) {
                 throw new IllegalArgumentException(at + "sourceExternalId の自治体が一致しません");
             }
-        }
-        Matcher url = item.getSourceUrl() == null ? null : policy.datasetUrlPattern().matcher(item.getSourceUrl());
-        if (url == null || !url.matches() || !code.equals(url.group("code"))) {
-            throw new IllegalArgumentException(at + "sourceUrl は当該自治体のデータセットの URL に限ります");
-        }
-        if (item.isAllowNearbyDistinct()
-                && (item.getNearbyDistinctReason() == null || item.getNearbyDistinctReason().isBlank())) {
-            throw new IllegalArgumentException(at + "近隣の別施設として登録するには理由が必要です");
         }
     }
 
