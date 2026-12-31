@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { InfoWindow, DirectionsRenderer } from '@react-google-maps/api';
 import { SafeGoogleMap } from '../../components/SafeGoogleMap';
+import UsageConditionsNote from '../../components/UsageConditionsNote';
 import { Link } from 'react-router-dom';
 import { normalizeEquipment } from '../../utils'; 
 import { cleanlinessStars } from '../../displayFields'; // 清潔度が空の行は「未評価」と表示する
@@ -320,6 +321,9 @@ function MapPanel({ filteredToilets = [], currentLocation, realLocation, selecte
                 <b style={{ fontSize: '1rem', display: 'block', marginBottom: '10px', textAlign: 'center' }}>
                   {selectedToilet.name}
                 </b>
+
+                {/* 冬期利用不可などは、経路を見る前に気づけるように名前のすぐ下に出す */}
+                <UsageConditionsNote toilet={selectedToilet} />
 
                 <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
                   <button
