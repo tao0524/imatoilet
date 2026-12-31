@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { loadUserToilets, calcDistance, normalizeEquipment } from '../utils'; 
 import { API_BASE_URL } from '../config/api';
+import { cleanlinessForFilter } from '../displayFields'; // 清潔度が空の行は、絞り込みでは3として数える
 
 const HISTORY_KEY = 'imatoilet_search_history';
 const BOUNDS_PENDING_STATUS = '表示範囲のトイレを検索中...';
@@ -212,6 +213,7 @@ export const useToiletSearch = () => {
       let apiFailed = false;
       const isLocationSearch = !!currentLocation || !!mapBounds; // ★追加: bounds検索時もロケーション検索として扱う
       const isKeywordSearch = !currentLocation && !mapBounds;
+      const minCleanliness = Number.parseInt(searchParams.get('minCleanliness'), 10) || 0;
 
       try {
         const params = new URLSearchParams();
@@ -232,6 +234,7 @@ export const useToiletSearch = () => {
 
         const facilityCategory = searchParams.get('facilityCategory');
         if (facilityCategory) params.append('facilityCategory', facilityCategory);
+        if (minCleanliness > 0) params.set('minCleanliness', String(minCleanliness));
 
         const EQ_KEY_MAP = {
           wheelchair:       'WHEELCHAIR',
@@ -297,7 +300,7 @@ export const useToiletSearch = () => {
 
       const filters = {
         facilityCategory:  searchParams.get('facilityCategory') || '',
-        minCleanliness:    searchParams.get('minCleanliness') ? parseInt(searchParams.get('minCleanliness'), 10) : 0,
+        minCleanliness,
         keyword:           searchParams.get('keyword')?.toLowerCase() || '',
         wheelchair:        searchParams.get('wheelchair')        === 'true',
         diaper:            searchParams.get('diaper')            === 'true',
@@ -316,7 +319,7 @@ export const useToiletSearch = () => {
       };
 
       let result = merged.filter(t => {
-        if (filters.minCleanliness > 0 && (t.cleanliness || 3) < filters.minCleanliness) return false;
+        if (filters.minCleanliness > 0 && cleanlinessForFilter(t.cleanliness) < filters.minCleanliness) return false;
         if (filters.facilityCategory && t.facilityCategory !== filters.facilityCategory) return false;
         if (filters.public && !t.publicUse) return false;
         if (filters.keyword && !isKeywordSearch) {

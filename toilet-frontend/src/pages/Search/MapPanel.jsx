@@ -3,6 +3,7 @@ import { InfoWindow, DirectionsRenderer } from '@react-google-maps/api';
 import { SafeGoogleMap } from '../../components/SafeGoogleMap';
 import { Link } from 'react-router-dom';
 import { normalizeEquipment } from '../../utils'; 
+import { cleanlinessStars } from '../../displayFields'; // 清潔度が空の行は「未評価」と表示する
 import { MarkerClusterer } from '@googlemaps/markerclusterer';
 
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
@@ -358,7 +359,7 @@ function MapPanel({ filteredToilets = [], currentLocation, realLocation, selecte
                 )}
 
                 <div style={{ margin: '6px 0', fontSize: '0.85rem', color: '#444' }}>
-                  清潔度: {'⭐'.repeat(selectedToilet.cleanliness || 3)}
+                  清潔度: {cleanlinessStars(selectedToilet.cleanliness)}
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>

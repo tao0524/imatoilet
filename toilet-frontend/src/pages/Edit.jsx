@@ -21,7 +21,7 @@ function Edit() {
     lat: '',
     lng: '',
     images: [],
-    cleanliness: 3,
+    cleanliness: null,
     facilityCategory: '',
     conditions: {
       wheelchair:       false,
@@ -68,7 +68,7 @@ function Edit() {
       lat:              data.lat,
       lng:              data.lng,
       images:           imageList,
-      cleanliness:      data.cleanliness || 3,
+      cleanliness:      data.cleanliness ?? null,
       facilityCategory: data.facilityCategory || '',
       conditions: {
         wheelchair:       eqSet.has('WHEELCHAIR'),
@@ -100,7 +100,7 @@ function Edit() {
       description:      formData.description,
       lat:              Number(formData.lat),
       lng:              Number(formData.lng),
-      cleanliness:      Number(formData.cleanliness),
+      cleanliness:      formData.cleanliness,
       image:            formData.images.join(','),
       facilityCategory: formData.facilityCategory,
       equipment:        buildEquipmentArray(formData.conditions),

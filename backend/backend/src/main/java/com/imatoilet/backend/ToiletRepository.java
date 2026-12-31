@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ToiletRepository extends JpaRepository<Toilet, Long> {
+    String CLEANLINESS_FILTER = "AND (:minCleanliness IS NULL OR "
+            + "(CASE WHEN t.cleanliness BETWEEN 1 AND 5 THEN t.cleanliness ELSE 3 END) >= :minCleanliness) ";
 
     Optional<Toilet> findBySourceKeyAndSourceExternalId(String sourceKey, String sourceExternalId);
 
@@ -32,14 +34,14 @@ public interface ToiletRepository extends JpaRepository<Toilet, Long> {
     @Query(value = "SELECT t.id FROM toilet t WHERE " +
            "t.lat >= :minLat AND t.lat <= :maxLat AND t.lng >= :minLng AND t.lng <= :maxLng " +
            "AND (:facilityCategory IS NULL OR t.facility_category = :facilityCategory) " +
-           "AND (:minCleanliness IS NULL OR t.cleanliness >= :minCleanliness) " +
+           CLEANLINESS_FILTER +
            "AND (:keyword IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "AND (:publicUse IS NULL OR t.public_use = :publicUse) " +
            "AND (:typeCount = 0 OR (SELECT COUNT(DISTINCT e.type) FROM equipment e WHERE e.toilet_id = t.id AND e.type IN (:equipmentTypes)) = :typeCount)",
            countQuery = "SELECT count(t.id) FROM toilet t WHERE " +
            "t.lat >= :minLat AND t.lat <= :maxLat AND t.lng >= :minLng AND t.lng <= :maxLng " +
            "AND (:facilityCategory IS NULL OR t.facility_category = :facilityCategory) " +
-           "AND (:minCleanliness IS NULL OR t.cleanliness >= :minCleanliness) " +
+           CLEANLINESS_FILTER +
            "AND (:keyword IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "AND (:publicUse IS NULL OR t.public_use = :publicUse) " +
            "AND (:typeCount = 0 OR (SELECT COUNT(DISTINCT e.type) FROM equipment e WHERE e.toilet_id = t.id AND e.type IN (:equipmentTypes)) = :typeCount)",
@@ -66,14 +68,14 @@ public interface ToiletRepository extends JpaRepository<Toilet, Long> {
            "  sin(radians(:lat)) * sin(radians(t.lat))" +
            ")))) <= :radius " +
            "AND (:facilityCategory IS NULL OR t.facility_category = :facilityCategory) " +
-           "AND (:minCleanliness IS NULL OR t.cleanliness >= :minCleanliness) " +
+           CLEANLINESS_FILTER +
            "AND (:keyword IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "AND (:publicUse IS NULL OR t.public_use = :publicUse) " +
            "AND (:typeCount = 0 OR (SELECT COUNT(DISTINCT e.type) FROM equipment e WHERE e.toilet_id = t.id AND e.type IN (:equipmentTypes)) = :typeCount)",
            countQuery = "SELECT count(t.id) FROM toilet t WHERE " +
            "(6371 * acos(least(1.0, greatest(-1.0, cos(radians(:lat)) * cos(radians(t.lat)) * cos(radians(t.lng) - radians(:lng)) + sin(radians(:lat)) * sin(radians(t.lat)))))) <= :radius " +
            "AND (:facilityCategory IS NULL OR t.facility_category = :facilityCategory) " +
-           "AND (:minCleanliness IS NULL OR t.cleanliness >= :minCleanliness) " +
+           CLEANLINESS_FILTER +
            "AND (:keyword IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "AND (:publicUse IS NULL OR t.public_use = :publicUse) " +
            "AND (:typeCount = 0 OR (SELECT COUNT(DISTINCT e.type) FROM equipment e WHERE e.toilet_id = t.id AND e.type IN (:equipmentTypes)) = :typeCount)",
@@ -94,7 +96,7 @@ public interface ToiletRepository extends JpaRepository<Toilet, Long> {
     // 既存: 条件検索のJPQL
     @Query("SELECT t.id FROM Toilet t " +
            "WHERE (:facilityCategory IS NULL OR t.facilityCategory = :facilityCategory) " +
-           "AND (:minCleanliness IS NULL OR t.cleanliness >= :minCleanliness) " +
+           CLEANLINESS_FILTER +
            "AND (:keyword IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "AND (:publicUse IS NULL OR t.publicUse = :publicUse) " +
            "AND (:typeCount = 0L OR (SELECT COUNT(DISTINCT e.type) FROM Equipment e WHERE e.toilet.id = t.id AND e.type IN :equipmentTypes) = :typeCount)")
