@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { normalizeEquipment } from '../../utils'; // ★追加
+import UsageConditionsNote from '../../components/UsageConditionsNote';
 
 function ListPanel({ filteredToilets = [], currentLocation, boundsPending = false }) {
   const navigate = useNavigate();
@@ -26,6 +27,9 @@ function ListPanel({ filteredToilets = [], currentLocation, boundsPending = fals
                   <div className="toilet-distance">📍 約 {Math.round(t.distance * 1000)} m</div>
                 )}
               </div>
+
+              {/* 中段：利用条件（データがある行だけ） */}
+              <UsageConditionsNote toilet={t} />
 
               {/* 下段：アイコン群 */}
               <div className="toilet-meta">

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { loadUserToilets } from '../utils'; // 自分で登録したデータを読み込む関数
 import './Favorites.css'; // さっき作ったCSSを読み込み
 import { API_BASE_URL } from '../config/api';
+import UsageConditionsNote from '../components/UsageConditionsNote';
 
 // アイコン素材の読み込み
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -177,6 +178,7 @@ function Favorites() {
             sortedItems.map(toilet => (
               <article key={toilet.id} className="fav-card">
                 <div className="fav-card-name">{toilet.name}</div>
+                <UsageConditionsNote toilet={toilet} />
                 
                 <div className="fav-card-meta">
                   {toilet.wheelchair && <span>♿ 車椅子</span>}
