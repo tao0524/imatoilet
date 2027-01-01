@@ -25,6 +25,7 @@ public class MunicipalImportConfig {
         return new MunicipalImportPolicy(maxItems, Map.of("gifu_opendata", "21"),
                 Pattern.compile("^https://gifu-opendata\\.pref\\.gifu\\.lg\\.jp/dataset/c(?<code>[0-9]{6})-[0-9]{3}$"),
                 permanentIdPattern.isBlank() ? null : Pattern.compile(permanentIdPattern),
-                allowTestIds);
+                allowTestIds,
+                Map.of(MunicipalImportPolicy.YOKOHAMA_SOURCE_KEY, MunicipalImportPolicy.YOKOHAMA_RULE));
     }
 }

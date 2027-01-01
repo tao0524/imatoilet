@@ -53,6 +53,13 @@ export const KNOWN_DATASETS = {
   'https://gifu-opendata.pref.gifu.lg.jp/dataset/c212024-014': { title: '【大垣市】公衆トイレ一覧', holder: '大垣市', license: CC_BY_40 },
   'https://gifu-opendata.pref.gifu.lg.jp/dataset/c212032-016': { title: '【高山市】公衆トイレ一覧', holder: '高山市', license: CC_BY_40 },
   'https://gifu-opendata.pref.gifu.lg.jp/dataset/c214213-019': { title: '【本巣郡北方町】公衆トイレ一覧', holder: '北方町', license: CC_BY_40 },
+  // 第78工程（案）：横浜市の掲載ページの本文（2026-12-19 に確かめた写し evidence/from_v1/yokohama_toilet_page.html）の帰属の形。
+  // 岐阜県の規約の文の形ではないので、文をそのまま持たせる（credit があれば、その文を使う）。
+  'https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/shinyo/toilet.html': {
+    title: '横浜市公衆トイレ一覧', holder: '横浜市',
+    license: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/legalcode.ja' },
+    credit: '出典：横浜市「横浜市公衆トイレ一覧」、データを加工して作成。',
+  },
 };
 
 /**
@@ -67,7 +74,7 @@ export function sourceAttribution(toilet) {
   if (!known) return { source, url, credit: null, license: null };
   return {
     source, url,
-    credit: `このデータは以下の著作物を改変して利用しています。${known.title}、${known.holder}、`,
+    credit: known.credit || `このデータは以下の著作物を改変して利用しています。${known.title}、${known.holder}、`,
     license: known.license,
   };
 }
