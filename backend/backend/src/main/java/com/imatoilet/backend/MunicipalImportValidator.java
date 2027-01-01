@@ -124,8 +124,8 @@ public final class MunicipalImportValidator {
             }
         }
         validateExternalIdentity(item.getSourceKey(), item.getSourceExternalId(), code, policy, at);
-        Matcher url = item.getSourceUrl() == null ? null : policy.datasetUrlPattern().matcher(item.getSourceUrl());
-        if (url == null || !url.matches() || !code.equals(url.group("code"))) {
+        MunicipalImportPolicy.SourceRule rule = policy.sourceRules().get(item.getSourceKey());
+        if (rule == null || !rule.urlMatches(item.getSourceUrl(), code)) {
             throw new IllegalArgumentException(at + "sourceUrl は当該自治体のデータセットの URL に限ります");
         }
         if (item.isAllowNearbyDistinct()
@@ -135,8 +135,8 @@ public final class MunicipalImportValidator {
     }
 
     static void validateSourceKey(String sourceKey, String code, MunicipalImportPolicy policy, String at) {
-        String prefecture = sourceKey == null ? null : policy.sourceKeyPrefectures().get(sourceKey);
-        if (prefecture == null || !code.startsWith(prefecture)) {
+        MunicipalImportPolicy.SourceRule rule = sourceKey == null ? null : policy.sourceRules().get(sourceKey);
+        if (rule == null || !code.startsWith(rule.codePrefix())) {
             throw new IllegalArgumentException(at + "sourceKey が自治体用の許可一覧にないか、県が一致しません");
         }
     }
