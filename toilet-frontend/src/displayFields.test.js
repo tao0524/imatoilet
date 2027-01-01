@@ -73,6 +73,35 @@ describe('出典の表示', () => {
     }
   });
 
+  it('横浜市の掲載ページは、横浜市の帰属の文と CC BY 4.0 を出す', () => {
+    const url = 'https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/shinyo/toilet.html';
+    const a = sourceAttribution({ source: '横浜市', sourceUrl: url });
+    expect(a.source).toBe('横浜市');
+    expect(a.url).toBe(url);
+    expect(a.credit).toBe('出典：横浜市「横浜市公衆トイレ一覧」、データを加工して作成。');
+    expect(a.license.name).toBe('CC BY 4.0');
+    expect(a.license.url).toBe('https://creativecommons.org/licenses/by/4.0/legalcode.ja');
+  });
+
+  it('横浜市を足しても、岐阜県の3つの文は前と1文字も変わらない', () => {
+    const before = {
+      'https://gifu-opendata.pref.gifu.lg.jp/dataset/c212032-016': 'このデータは以下の著作物を改変して利用しています。【高山市】公衆トイレ一覧、高山市、',
+      'https://gifu-opendata.pref.gifu.lg.jp/dataset/c212024-014': 'このデータは以下の著作物を改変して利用しています。【大垣市】公衆トイレ一覧、大垣市、',
+      'https://gifu-opendata.pref.gifu.lg.jp/dataset/c214213-019': 'このデータは以下の著作物を改変して利用しています。【本巣郡北方町】公衆トイレ一覧、北方町、',
+    };
+    for (const [url, credit] of Object.entries(before)) {
+      const a = sourceAttribution({ source: '岐阜県オープンデータ', sourceUrl: url });
+      expect(a.credit).toBe(credit);
+      expect(a.license).toEqual({ name: 'クリエイティブ・コモンズ・ライセンス 表示4.0国際', url: 'https://creativecommons.org/licenses/by/4.0/deed.ja' });
+    }
+  });
+
+  it('横浜市のほかのページ（クエリ付きなど）は、知らないデータセットとして扱う', () => {
+    const a = sourceAttribution({ source: '横浜市', sourceUrl: 'https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/shinyo/toilet.html?x=1' });
+    expect(a.credit).toBeNull();
+    expect(a.license).toBeNull();
+  });
+
   it('知らないデータセットは、出典名と URL だけ', () => {
     const a = sourceAttribution({ source: 'OpenStreetMap', sourceUrl: 'https://www.openstreetmap.org/' });
     expect(a.source).toBe('OpenStreetMap');
