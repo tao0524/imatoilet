@@ -27,6 +27,9 @@ public class MunicipalImportConfig {
                 permanentIdPattern.isBlank() ? null : Pattern.compile(permanentIdPattern),
                 allowTestIds,
                 Map.of(MunicipalImportPolicy.YOKOHAMA_SOURCE_KEY, MunicipalImportPolicy.YOKOHAMA_RULE,
-                        MunicipalImportPolicy.KYOTO_SOURCE_KEY, MunicipalImportPolicy.KYOTO_RULE));
+                        MunicipalImportPolicy.KYOTO_SOURCE_KEY, MunicipalImportPolicy.KYOTO_RULE,
+                        MunicipalImportPolicy.SHIZUOKA_SOURCE_KEY, MunicipalImportPolicy.SHIZUOKA_RULE,
+                        MunicipalImportPolicy.CHIBA_SOURCE_KEY, MunicipalImportPolicy.CHIBA_RULE,
+                        MunicipalImportPolicy.SAITAMA_SOURCE_KEY, MunicipalImportPolicy.SAITAMA_RULE));
     }
 }
