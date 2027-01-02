@@ -68,7 +68,7 @@ class MunicipalYokohamaSourceTest {
             assertThat(p.sourceRules().get("gifu_opendata").urlMatches(GURL, code)).isEqualTo(code.equals("212032"));
         }
         assertThat(p.sourceKeyPrefectures()).isEqualTo(Map.of("gifu_opendata", "21"));
-        assertThat(p.sourceRules().keySet()).containsExactlyInAnyOrder("gifu_opendata", "yokohama_opendata");
+        assertThat(p.sourceRules().keySet()).containsExactlyInAnyOrder("gifu_opendata", "yokohama_opendata", "kyoto_opendata");
         assertThat(MunicipalImportPolicy.provisionalDefault(false).sourceRules().keySet()).containsExactly("gifu_opendata");
     }
 

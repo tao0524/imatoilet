@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /**
  * 自治体用の取り込みの決まり。
  * - maxItems：1回の上限（500。負荷試験のあとで見直す。分割送信はしない）
- * - sourceKeyPrefectures：sourceKey → 全国地方公共団体コードの頭（岐阜＝21 の2桁。横浜市＝141003 のように6桁なら、その自治体だけ）
+ * - sourceKeyPrefectures：sourceKey → 全国地方公共団体コードの頭（岐阜＝21 の2桁。横浜市＝141003・京都市＝261009 のように6桁なら、その自治体だけ）
  * - datasetUrlPattern：岐阜県の sourceUrl の形。名前付きグループ code が自治体コードと一致すること
  * - sourceRules：sourceKey ごとの決まり（頭のコードと sourceUrl の形）。岐阜県は上の2つから作り、動きは前と同じ。
  *   sourceUrl の形に名前付きグループ code がないときは、頭のコードを6桁（1つの自治体）にしなければならない。
@@ -44,6 +44,11 @@ public final class MunicipalImportPolicy {
     public static final String YOKOHAMA_SOURCE_KEY = "yokohama_opendata";
     public static final SourceRule YOKOHAMA_RULE = new SourceRule("141003",
             Pattern.compile("^https://www\\.city\\.yokohama\\.lg\\.jp/kurashi/sumai-kurashi/gomi-recycle/shinyo/toilet\\.html$"));
+
+    /** 京都市の公衆トイレ一覧（京都市オープンデータのデータセット 00307 のページ。CC-BY 4.0、著作権者 京都市）。第80工程の案。 */
+    public static final String KYOTO_SOURCE_KEY = "kyoto_opendata";
+    public static final SourceRule KYOTO_RULE = new SourceRule("261009",
+            Pattern.compile("^https://data\\.city\\.kyoto\\.lg\\.jp/dataset/00307/$"));
 
     private final int maxItems;
     private final Map<String, String> sourceKeyPrefectures;
