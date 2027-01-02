@@ -60,6 +60,13 @@ export const KNOWN_DATASETS = {
     license: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/legalcode.ja' },
     credit: '出典：横浜市「横浜市公衆トイレ一覧」、データを加工して作成。',
   },
+  // 第80工程（案）：京都市オープンデータのデータセット 00307 のページ（2026-12-19 と 2027-01-02 に確かめた写し）。
+  // ページの表示は「データのライセンス CC-BY 4.0（表示）」「著作権者 京都市」。決まった文の形は書かれていないので、横浜市と同じ形にする。
+  'https://data.city.kyoto.lg.jp/dataset/00307': {
+    title: '公衆トイレ一覧', holder: '京都市',
+    license: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.ja' },
+    credit: '出典：京都市「公衆トイレ一覧」、データを加工して作成。',
+  },
 };
 
 /**
