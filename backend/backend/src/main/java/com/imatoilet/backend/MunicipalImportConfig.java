@@ -26,6 +26,7 @@ public class MunicipalImportConfig {
                 Pattern.compile("^https://gifu-opendata\\.pref\\.gifu\\.lg\\.jp/dataset/c(?<code>[0-9]{6})-[0-9]{3}$"),
                 permanentIdPattern.isBlank() ? null : Pattern.compile(permanentIdPattern),
                 allowTestIds,
-                Map.of(MunicipalImportPolicy.YOKOHAMA_SOURCE_KEY, MunicipalImportPolicy.YOKOHAMA_RULE));
+                Map.of(MunicipalImportPolicy.YOKOHAMA_SOURCE_KEY, MunicipalImportPolicy.YOKOHAMA_RULE,
+                        MunicipalImportPolicy.KYOTO_SOURCE_KEY, MunicipalImportPolicy.KYOTO_RULE));
     }
 }
