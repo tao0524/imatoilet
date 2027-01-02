@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  KNOWN_DATASETS,
   UNRATED_LABEL, validCleanliness, cleanlinessText, cleanlinessStars, cleanlinessForFilter,
   usageConditionsText, safeHttpsUrl, sourceAttribution,
 } from './displayFields';
@@ -119,6 +120,48 @@ describe('出典の表示', () => {
   it('京都市のほかのページ（リソースのページ・クエリ付き・別のデータセット）は、知らないデータセットとして扱う', () => {
     for (const url of ['https://data.city.kyoto.lg.jp/resource/?id=20314', 'https://data.city.kyoto.lg.jp/dataset/00307/?x=1', 'https://data.city.kyoto.lg.jp/dataset/00308/']) {
       const a = sourceAttribution({ source: '京都市', sourceUrl: url });
+      expect(a.credit).toBeNull();
+      expect(a.license).toBeNull();
+    }
+  });
+
+  it('静岡県のカタログの市町の一覧は、静岡県の規約の帰属の文と CC BY 4.0 を出す', () => {
+    const url = 'https://opendata.pref.shizuoka.jp/dataset/10239.html';
+    const a = sourceAttribution({ source: '藤枝市（静岡県オープンデータカタログ経由）', sourceUrl: url });
+    expect(a.source).toBe('藤枝市（静岡県オープンデータカタログ経由）');
+    expect(a.url).toBe(url);
+    expect(a.credit).toBe('このデータは以下の著作物を改変して利用しています。藤枝市公衆トイレ一覧、静岡県、藤枝市、');
+    expect(a.license.name).toBe('クリエイティブ・コモンズ・ライセンス 表示 4.0 国際');
+    expect(a.license.url).toBe('https://creativecommons.org/licenses/by/4.0/deed.ja');
+    const b = sourceAttribution({ source: '伊豆の国市（静岡県オープンデータカタログ経由）', sourceUrl: 'https://opendata.pref.shizuoka.jp/dataset/fuji-1027.html' });
+    expect(b.credit).toBe('このデータは以下の著作物を改変して利用しています。伊豆の国市観光トイレ一覧、静岡県、伊豆の国市、');
+    expect(Object.keys(KNOWN_DATASETS).filter((k) => k.startsWith('https://opendata.pref.shizuoka.jp/')).length).toBe(21);
+  });
+
+  it('静岡県のカタログのほかのページは、知らないデータセットとして扱う', () => {
+    for (const url of ['https://opendata.pref.shizuoka.jp/dataset/12649.html', 'https://opendata.pref.shizuoka.jp/dataset/10239.html?x=1', 'https://opendata.pref.shizuoka.jp/']) {
+      const a = sourceAttribution({ source: '静岡県', sourceUrl: url });
+      expect(a.credit).toBeNull();
+      expect(a.license).toBeNull();
+    }
+  });
+
+  it('千葉県・埼玉県のサイトの市町の一覧は、2県の規約の「加工して作成」の文と、公共データ利用規約（第1.0版）を出す', () => {
+    const url = 'https://opendata.pref.chiba.lg.jp/datasets/3469';
+    const a = sourceAttribution({ source: '流山市（千葉県オープンデータサイト経由）', sourceUrl: url });
+    expect(a.url).toBe(url);
+    expect(a.credit).toBe('「【流山市】公衆トイレ一覧」（千葉県オープンデータサイト）（https://opendata.pref.chiba.lg.jp/datasets/3469）を加工して作成（加工：imatoilet）。');
+    expect(a.license.name).toBe('公共データ利用規約（第1.0版）');
+    expect(a.license.url).toBe('https://www.digital.go.jp/resources/open_data/public_data_license_v1.0');
+    const b = sourceAttribution({ source: '川越市（埼玉県オープンデータポータルサイト経由）', sourceUrl: 'https://opendata.pref.saitama.lg.jp/datasets/14' });
+    expect(b.credit).toBe('「【川越市】公衆トイレ一覧」（埼玉県オープンデータポータルサイト）（https://opendata.pref.saitama.lg.jp/datasets/14）を加工して作成（加工：imatoilet）。');
+    expect(Object.keys(KNOWN_DATASETS).filter((k) => k.startsWith('https://opendata.pref.chiba.lg.jp/')).length).toBe(7);
+    expect(Object.keys(KNOWN_DATASETS).filter((k) => k.startsWith('https://opendata.pref.saitama.lg.jp/')).length).toBe(10);
+  });
+
+  it('千葉県・埼玉県のサイトのほかのページは、知らないデータセットとして扱う', () => {
+    for (const url of ['https://opendata.pref.chiba.lg.jp/datasets/3289', 'https://opendata.pref.chiba.lg.jp/datasets/3469?x=1', 'https://opendata.pref.saitama.lg.jp/datasets/3469']) {
+      const a = sourceAttribution({ source: '千葉県', sourceUrl: url });
       expect(a.credit).toBeNull();
       expect(a.license).toBeNull();
     }

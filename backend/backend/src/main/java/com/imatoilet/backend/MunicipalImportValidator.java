@@ -136,7 +136,7 @@ public final class MunicipalImportValidator {
 
     static void validateSourceKey(String sourceKey, String code, MunicipalImportPolicy policy, String at) {
         MunicipalImportPolicy.SourceRule rule = sourceKey == null ? null : policy.sourceRules().get(sourceKey);
-        if (rule == null || !code.startsWith(rule.codePrefix())) {
+        if (rule == null || !rule.acceptsCode(code)) {
             throw new IllegalArgumentException(at + "sourceKey が自治体用の許可一覧にないか、県が一致しません");
         }
     }

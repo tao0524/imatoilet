@@ -63,7 +63,7 @@ class MunicipalKyotoSourceTest {
         MunicipalImportValidator.validateExternalIdentity("yokohama_opendata", "141003-000071", "141003", p, "");
         assertThat(p.sourceRules().get("yokohama_opendata").urlMatches(YURL, "141003")).isTrue();
         assertThat(p.sourceRules().get("yokohama_opendata").urlMatches(KURL, "141003")).isFalse();
-        assertThat(p.sourceRules()).hasSize(3);
+        assertThat(p.sourceRules()).hasSize(6);
         assertThat(MunicipalImportPolicy.provisionalDefault(false).sourceRules().keySet()).containsExactly("gifu_opendata");
     }
 }
